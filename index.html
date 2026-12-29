@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#254b3b"><link rel="manifest" href="manifest.webmanifest">
+<title>متابعة مراجعة القرآن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#1e2923;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#254b3b,#3c7658);color:#fff;padding:24px 18px;border-radius:0 0 22px 22px}
+.wrap{max-width:720px;margin:auto;padding:0 14px 30px}main{margin-top:-10px}
+.card{background:#fff;border:1px solid #e1e8e2;border-radius:17px;padding:16px;margin:13px 0;box-shadow:0 4px 14px #193b250b}
+h1{font-size:22px;margin:0 0 5px}h2{font-size:17px;margin:0 0 12px}.muted,.tip{font-size:12px;color:#68756d;line-height:1.7}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.fields label{display:block;font-size:12px;margin-bottom:6px;color:#68756d}
+input[type=number]{width:100%;padding:11px 8px;border:1px solid #dce5dd;border-radius:10px;font:inherit;background:#fff;color:#1e2923}
+button{font:inherit;border:0;border-radius:10px;padding:10px 13px;cursor:pointer}.primary{background:#254b3b;color:#fff}.secondary{background:#edf2ee;color:#254b3b}
+.stats{display:flex;gap:8px;margin:12px 0}.stat{flex:1;text-align:center;background:#f1f6f2;border-radius:11px;padding:10px 4px}.stat b{display:block;color:#254b3b;font-size:21px}
+.barbg{height:9px;background:#e6ece7;border-radius:20px;overflow:hidden}.bar{height:100%;background:#398456;width:0;transition:width .2s}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{background:#fff;border:1px solid #dce5dd;color:#1e2923;padding:9px 2px}.day small{display:block;font-size:10px}.active{outline:2px solid #367454}.done{background:#e6f3e9}
+.task{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid #e8eee9}.task input{width:20px;height:20px;accent-color:#367454}.task label{font-size:14px;flex:1}
+textarea{width:100%;min-height:82px;margin-top:8px;padding:11px;border:1px solid #dce5dd;border-radius:10px;font:inherit;resize:vertical}
+.nav{display:flex;gap:8px;margin-top:12px}.nav button{flex:1}.full{width:100%}
+@media(max-width:390px){.fields{grid-template-columns:1fr 1fr}.fields>div:last-child{grid-column:1/-1}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>🌿 متابعة مراجعة القرآن</h1><div class="muted" style="color:#e2eee6">خطة مرنة تضبط الأجزاء والصفحات والمدة</div></div></header>
+<main class="wrap">
+<section class="card">
+<h2>إعداد الخطة</h2>
+<div class="fields">
+<div><label for="juz">عدد الأجزاء</label><input id="juz" type="number" min="1" max="30" step="1"></div>
+<div><label for="total">إجمالي الصفحات</label><input id="total" type="number" min="1" max="10000" step="1"></div>
+<div><label for="duration">مدة الخطة (بالأيام)</label><input id="duration" type="number" min="1" max="365" step="1"></div>
+</div>
+<p><button class="primary full" id="apply">حفظ وبناء الخطة</button></p>
+<p class="tip">أدخل عدد الصفحات التي تريد مراجعتها والمدة المناسبة لك. سيقسم البرنامج الصفحات بالتساوي قدر الإمكان على الأيام، ثم يقسم صفحات كل يوم على فترتين متقاربتين. إذا لم تنقسم الصفحات بالتساوي، ستوزع الصفحات الزائدة على الأيام الأولى.</p>
+</section>
+<section class="card">
+<h2>ملخص التقدم</h2>
+<div class="stats">
+<div class="stat"><b id="completed">0</b><span class="muted">أيام مكتملة</span></div>
+<div class="stat"><b id="remaining">14</b><span class="muted">أيام متبقية</span></div>
+<div class="stat"><b id="percent">0٪</b><span class="muted">الإنجاز</span></div>
+</div>
+<div class="barbg"><div class="bar" id="bar"></div></div>
+<p class="muted" id="summary"></p>
+</section>
+<section class="card"><h2>اختر يوم المتابعة</h2><div class="days" id="days"></div></section>
+<section class="card">
+<h2 id="dayTitle">اليوم الأول</h2><p class="muted" id="target"></p>
+<div class="task"><input type="checkbox" id="a"><label id="al" for="a"></label></div>
+<div class="task"><input type="checkbox" id="b"><label id="bl" for="b"></label></div>
+<div class="task"><input type="checkbox" id="r"><label for="r">التثبيت: التسميع وتصحيح الأخطاء</label></div>
+<h2 style="margin-top:16px">ملاحظات اليوم</h2><textarea id="notes" placeholder="اكتب مواضع التعثر أو الصفحات التي تحتاج إلى مراجعة..."></textarea>
+<div class="nav"><button class="secondary" id="prev">السابق</button><button class="primary" id="next">اليوم التالي</button></div>
+</section>
+<section class="card"><button class="secondary full" id="reset">إعادة ضبط الإنجاز والملاحظات</button><p class="tip">تحفظ الإعدادات والملاحظات على هذا الجهاز. لا تمسح بيانات المتصفح حتى لا تفقدها.</p></section>
+</main>
+<script>
+const KEY='quran-review-flexible-v3';
+const fresh=(juz=10,total=200,duration=14)=>({juz,total,duration,selected:0,days:Array.from({length:duration},()=>({a:false,b:false,r:false,notes:''}))});
+let s;try{s=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){s=fresh()}
+if(!s.duration||!Array.isArray(s.days))s=fresh();
+s.duration=Math.max(1,Math.min(365,Number(s.duration)||14));
+while(s.days.length<s.duration)s.days.push({a:false,b:false,r:false,notes:''});
+if(s.days.length>s.duration)s.days=s.days.slice(0,s.duration);
+let selected=Math.max(0,Math.min(s.duration-1,Number(s.selected)||0));
+const arabic=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'];
+function dayName(i){return i<arabic.length?arabic[i]:'رقم '+(i+1)}
+function pagesForDay(i){return Math.floor(s.total/s.duration)+(i<(s.total%s.duration)?1:0)}
+function save(){s.selected=selected;localStorage.setItem(KEY,JSON.stringify(s));render()}
+function render(){
+ document.getElementById('juz').value=s.juz;document.getElementById('total').value=s.total;document.getElementById('duration').value=s.duration;
+ const completed=s.days.filter(d=>d.a&&d.b).length;
+ document.getElementById('completed').textContent=completed;document.getElementById('remaining').textContent=s.duration-completed;
+ const pct=s.duration?Math.round(completed/s.duration*100):0;document.getElementById('percent').textContent=pct+'٪';document.getElementById('bar').style.width=pct+'%';
+ document.getElementById('summary').textContent=`الخطة: ${s.juz} جزءًا، ${s.total} صفحة خلال ${s.duration} يومًا. متوسط المراجعة ${Math.floor(s.total/s.duration)} إلى ${Math.ceil(s.total/s.duration)} صفحة يوميًا.`;
+ const holder=document.getElementById('days');holder.innerHTML='';
+ s.days.forEach((d,i)=>{const b=document.createElement('button');b.className='day '+(i===selected?'active ':'')+(d.a&&d.b?'done':'');b.innerHTML=(i+1)+'<small>'+(d.a&&d.b?'مكتمل':'يوم')+'</small>';b.onclick=()=>{selected=i;save()};holder.appendChild(b)});
+ const d=s.days[selected],n=pagesForDay(selected),first=Math.ceil(n/2),second=n-first;
+ document.getElementById('dayTitle').textContent='اليوم '+dayName(selected);
+ document.getElementById('target').textContent=`المطلوب اليوم: ${n} صفحة من أصل ${s.total} صفحة.`;
+ document.getElementById('al').textContent=`الفترة الأولى: مراجعة ${first} صفحة`;
+ document.getElementById('bl').textContent=`الفترة الثانية: مراجعة ${second} صفحة`;
+ ['a','b','r'].forEach(k=>document.getElementById(k).checked=!!d[k]);
+ document.getElementById('notes').value=d.notes||'';
+ document.getElementById('prev').disabled=selected===0;document.getElementById('next').disabled=selected===s.duration-1;
+}
+document.getElementById('apply').onclick=()=>{
+ const juz=Number(document.getElementById('juz').value),total=Number(document.getElementById('total').value),duration=Number(document.getElementById('duration').value);
+ if(!Number.isInteger(juz)||juz<1||juz>30||!Number.isInteger(total)||total<1||total>10000||!Number.isInteger(duration)||duration<1||duration>365){alert('تحقق من القيم: الأجزاء 1–30، الصفحات 1–10000، والمدة 1–365 يومًا.');return}
+ const old=s.days;s.juz=juz;s.total=total;s.duration=duration;
+ s.days=Array.from({length:duration},(_,i)=>old[i]||({a:false,b:false,r:false,notes:''}));
+ selected=Math.min(selected,duration-1);save();alert('تم تحديث الخطة وتوزيع الصفحات على المدة والفترتين.');
+};
+['a','b','r'].forEach(k=>document.getElementById(k).addEventListener('change',e=>{s.days[selected][k]=e.target.checked;save()}));
+document.getElementById('notes').addEventListener('input',e=>{s.days[selected].notes=e.target.value;localStorage.setItem(KEY,JSON.stringify(s))});
+document.getElementById('prev').onclick=()=>{selected=Math.max(0,selected-1);save()};
+document.getElementById('next').onclick=()=>{selected=Math.min(s.duration-1,selected+1);save()};
+document.getElementById('reset').onclick=()=>{if(confirm('هل تريد حذف علامات الإنجاز والملاحظات مع الاحتفاظ بإعدادات الخطة؟')){s.days=Array.from({length:s.duration},()=>({a:false,b:false,r:false,notes:''}));selected=0;save()}};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>
